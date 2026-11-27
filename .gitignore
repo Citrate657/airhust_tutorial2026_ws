@@ -1,0 +1,26 @@
+# Catkin build outputs. Level 1's prebuilt install/ is required.
+build/
+devel/
+logs/
+/2关/airhust_tutorial26_template/install/
+/2关/airhust_tutorial26_template/.catkin_workspace
+/2关/airhust_tutorial26_template/src/CMakeLists.txt
+
+# ROS/PX4 runtime artifacts.
+.ros/
+*.bag
+*.bag.active
+*.ulg
+*.log
+
+# Python bytecode and test caches.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local editor and OS files.
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.cache/

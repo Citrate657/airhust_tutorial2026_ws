@@ -1,0 +1,8 @@
+# Ultralytics run outputs and generated dataset indexes.
+/runs/
+/logo_runs/
+/logo_dataset/**/*.cache
+
+# Local augmentation outputs and temporary dataset builds.
+/realscene/output_preview/
+/.logo_build_*/

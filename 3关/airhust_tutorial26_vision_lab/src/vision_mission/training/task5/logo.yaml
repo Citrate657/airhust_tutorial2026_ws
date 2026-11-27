@@ -1,0 +1,4 @@
+train: logo_dataset/train/images
+val: logo_dataset/val/images
+names:
+  0: airhust_logo

@@ -1,0 +1,5 @@
+altitude: 1.5
+err_max: 0.15
+if_debug: 1
+waypoints: [[1.0, -1.0], [1.0, 0.0], [1.0, 1.0]]
+expect: ["red", "green", "blue"]

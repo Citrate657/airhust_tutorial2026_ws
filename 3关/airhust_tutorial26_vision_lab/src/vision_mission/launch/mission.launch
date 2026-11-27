@@ -1,0 +1,22 @@
+<launch>
+  <arg name="task" default="1"/>
+  <arg name="vision_only" default="false"/>
+  <arg name="image_topic" default="/usb_cam/image_raw"/>
+  <arg name="model_path" default="$(find vision_mission)/models/best.pt"/>
+  <arg name="conf" default="0.50"/>
+  <arg name="device" default="cpu"/>
+  <rosparam unless="$(arg vision_only)" file="$(find vision_mission)/config/task$(arg task).yaml" command="load"/>
+
+  <node pkg="vision_mission" type="vision_mission.py" name="vision_mission" output="screen">
+    <param name="task" value="$(arg task)"/>
+    <param name="image_topic" value="$(arg image_topic)"/>
+    <param name="model_path" value="$(arg model_path)"/>
+    <param name="conf" type="double" value="$(arg conf)"/>
+    <param name="device" type="str" value="$(arg device)"/>
+  </node>
+
+  <node unless="$(arg vision_only)" pkg="vision_mission" type="mission_control.py" name="mission_control" output="screen">
+    <param name="auto_start" value="true"/>
+    <param name="vision_node_on_completion" value="vision_mission"/>
+  </node>
+</launch>
