@@ -117,6 +117,7 @@ image = cv2.imread(SOURCE)
 if image is None:
     raise SystemExit("图片读不出来：" + SOURCE)
 
+# 第三关用配套示例权重验证推理和框解析；自训 Logo 权重用于第四关。
 model = load_model(WEIGHTS)
 detections = detect_objects(model, image, CONF, IOU)
 

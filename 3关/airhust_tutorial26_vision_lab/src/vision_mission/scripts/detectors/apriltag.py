@@ -6,6 +6,7 @@ import numpy as np
 FAMILY = "36h11"
 
 
+# 仿真用的标签族由场景靶面决定，不沿用离线样图的 25h9。
 def create_detector():
     dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_APRILTAG_36H11)
     detector = cv2.aruco.ArucoDetector(dictionary, cv2.aruco.DetectorParameters())

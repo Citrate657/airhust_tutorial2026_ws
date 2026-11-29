@@ -24,6 +24,7 @@ class VisionMission:
                 "conf": rospy.get_param("~conf", 0.50),
                 "device": rospy.get_param("~device", "cpu"),
             }
+        # 启动时选定识别器；相机回调只接收图像并调用统一的 detect 接口。
         self.detect = create_detector(self.task, **options)
         self.bridge = CvBridge()
         self.result_pub = rospy.Publisher("/vision/result", String, queue_size=1)
@@ -40,6 +41,7 @@ class VisionMission:
             rospy.logwarn_throttle(5, str(error))
             self.result_pub.publish(String(data=""))
             return
+        # 未识别到也发空串，让控制节点能把这帧视为不匹配。
         result = self.detect(frame)
         self.result_pub.publish(String(data=result if result is not None else ""))
         if result is not None:

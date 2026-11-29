@@ -16,6 +16,7 @@ from detectors import create_detector
 from detectors.apriltag import detect_tags
 
 
+# 用静态样图检查每个 detect 的返回值，不依赖 ROS 或 Gazebo。
 class DetectorTests(unittest.TestCase):
     def setUp(self):
         self.blank = np.full((480, 640, 3), 178, dtype=np.uint8)

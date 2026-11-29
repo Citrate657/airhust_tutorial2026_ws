@@ -11,6 +11,7 @@
 
 #define ALTITUDE 0.8f
 
+// 同一消息可装位置或速度设定点，type_mask 中置位的忽略项不会参与控制。
 mavros_msgs::PositionTarget setpoint_raw;
 
 // 飞控状态。
@@ -99,6 +100,7 @@ bool mission_circle_cruise(float center_x,
 	float current_x = local_pos.pose.pose.position.x;
 	float current_y = local_pos.pose.pose.position.y;
 	float current_z = local_pos.pose.pose.position.z;
+	// 配置的圆心相对起飞点，先换算到与里程计相同的本地坐标。
 	float center_x_abs = center_x + init_position_x_take_off;
 	float center_y_abs = center_y + init_position_y_take_off;
 	// 计算当前位置相对圆心的角度 current_angle
@@ -125,6 +127,7 @@ bool mission_circle_cruise(float center_x,
 	float velocity_x = position_gain * error_x;
 	float velocity_y = position_gain * error_y;
 	float horizontal_speed = std::sqrt(velocity_x * velocity_x + velocity_y * velocity_y);
+	// 两个速度分量同比例缩放：限制合速度，不改变朝向目标点的方向。
 	if (horizontal_speed > speed_max)
 	{
     float speed_scale = speed_max / horizontal_speed;
@@ -133,6 +136,7 @@ bool mission_circle_cruise(float center_x,
 	}
 
 	// 使用高度误差修正竖直速度。
+	// vz=0 只要求停止升降，不会消除已出现的高度误差。
 	float target_z = ALTITUDE + init_position_z_take_off;
 	float altitude_error = target_z - current_z;
 	float velocity_z = altitude_gain * altitude_error;
@@ -147,6 +151,7 @@ bool mission_circle_cruise(float center_x,
 	}
 
     //填写 setpoint_raw.velocity
+	// 屏蔽位置、加速度和 yaw_rate，使用三轴速度与 yaw；MAVROS 负责 ENU 到 NED 转换。
 	setpoint_raw.type_mask = 1 + 2 + 4 + 64 + 128 + 256 + 2048;
 	setpoint_raw.coordinate_frame = 1;   //把控制目标使用的坐标系设置为本地固定坐标系
 	setpoint_raw.velocity.x = velocity_x;
@@ -156,8 +161,10 @@ bool mission_circle_cruise(float center_x,
 	//计算本周期转过的角度增量
 	float raw_angle_delta = current_angle - circle_last_angle;
 	// 将角度增量限制在 -π 到 π 之间
+	// 从 179° 到 -179° 应记 +2°，不能把角度表示的跳变当作倒飞。
 	float angle_delta = std::atan2(std::sin(raw_angle_delta), std::cos(raw_angle_delta));
 	// 累计实际转过的角度
+	// 累计带符号的实际转角；倒退会抵扣进度，单纯等待不会完成一圈。
 	circle_progress += angle_delta;
 	circle_last_angle = current_angle;
 	ROS_INFO_THROTTLE(
@@ -235,6 +242,7 @@ bool precision_land()
 	setpoint_raw.position.z = -0.15;
 	setpoint_raw.type_mask = /*1 + 2 + 4 + 8 + 16 + 32*/ +64 + 128 + 256 + 512 /*+ 1024 + 2048*/;
 	setpoint_raw.coordinate_frame = 1;
+    // 模板发送下降目标满 5 秒就结束阶段，不检查是否已触地或上锁。
     if(ros::Time::now() - precision_land_last_time > ros::Duration(5.0))
     {
         ROS_INFO("Precision landing complete.");
@@ -274,6 +282,7 @@ float hover_z = 0;
 float hover_yaw = 0;
 bool hover(float time_duration)
 {
+    // 只在进入悬停时保存一次位置，后续重复发送同一个位置目标。
     if(!hover_started)
     {
         hover_last_time = ros::Time::now();

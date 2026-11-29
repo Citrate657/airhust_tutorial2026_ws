@@ -80,6 +80,7 @@ def annotate(image, results):
     return canvas
 
 
+# 离线入口直接循环读样图；仿真只移植解码，不执行这个循环。
 for path in IMAGE_PATHS:
     image = load_image(path)
     results = decode_qr(image)

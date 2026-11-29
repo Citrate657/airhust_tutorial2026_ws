@@ -80,6 +80,7 @@ try:
 except pytesseract.TesseractNotFoundError:
     raise SystemExit("找不到 tesseract。请先安装：sudo apt install tesseract-ocr")
 
+# 离线样图已经裁好，直接预处理；仿真整帧需先定位靶面。
 gray = load_image(IMAGE_PATH)
 processed = preprocess(gray)
 text = read_text(processed)

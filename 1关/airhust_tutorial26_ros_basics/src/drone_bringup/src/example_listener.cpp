@@ -24,6 +24,7 @@ int main(int argc, char** argv) {
   ros::Subscriber state_sub = nh.subscribe("/drone/state", 10, onState);
 
   ROS_INFO("example_listener ready");
+  // 只观察后端状态，不发布设定点；spin() 持续等待消息触发回调。
   ros::spin();
 
   return 0;

@@ -4,6 +4,7 @@
 
 double distance = 2.0;
 
+// 传感器节点发测距值；回调只更新最新距离，飞行决策由主循环负责。
 void obstacle_cb(const std_msgs::Float32::ConstPtr& msg) {
   distance = msg->data;
 }
@@ -30,12 +31,14 @@ int main(int argc, char** argv) {
   ROS_INFO("flight_node ready");
   while (ros::ok()) {
 
+    // 条件解除不会重新起飞，因为后续没有把目标高度改回 1.5 m。
     if (distance < 0.5) {  // 障碍距离小于 0.5 m，目标高度归零，降落
       setpoint.pose.position.z = 0;
     }
 
     setpoint.header.stamp = ros::Time::now();  // 每帧填当前时间
     g_setpoint_pub.publish(setpoint);  // 持续发布目标点，维持心跳并控制飞机
+    // 处理已到达的测距消息，更新后的 distance 供下一轮判断。
     ros::spinOnce();
     rate.sleep();
   }

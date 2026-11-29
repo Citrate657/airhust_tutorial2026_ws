@@ -50,12 +50,14 @@ int main(int argc, char **argv)
   ros::ServiceClient set_mode_client = nh.serviceClient<mavros_msgs::SetMode>("mavros/set_mode");
 
   // 设置话题发布频率，需要大于2Hz，飞控连接有500ms的心跳包
+  // 约每 50 ms 更新并发布一次目标；切换 OFFBOARD 前也先保持目标流。
   ros::Rate rate(20);
 
   // 参数读取
 
   nh.param<float>("err_max", err_max, 0);
   nh.param<float>("if_debug", if_debug, 0);
+  // YAML 加载到参数服务器后由 nh.param 读入，缺少参数时使用默认值。
   nh.param<float>("circle_center_x", circle_center_x, 2.0);
   nh.param<float>("circle_center_y", circle_center_y, 0.0);
   nh.param<float>("circle_radius", circle_radius, 2.0);
@@ -171,6 +173,7 @@ int main(int argc, char **argv)
         }
         break;
     
+      // 阶段函数只更新目标并返回完成状态，由主循环统一发布并推进阶段。
       //原机体系右移，现改为圆周
       case 3:
     if (mission_circle_cruise(

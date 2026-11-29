@@ -254,6 +254,7 @@ def place_target(base, target_tuple, placed_bboxes):
         }
     )
 
+# 合成图与标签在同一轮生成，框取自变换和贴放后的目标，而不是原始贴图尺寸。
 def process_round(round_num, target_images, background_paths):
     """处理单轮生成"""
     real_path = random.choice(background_paths)

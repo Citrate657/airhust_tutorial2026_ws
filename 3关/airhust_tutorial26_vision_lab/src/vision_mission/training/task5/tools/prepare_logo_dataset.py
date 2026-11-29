@@ -15,6 +15,7 @@ DATASET = realscene.BASE_DIR.parent / "logo_dataset"
 SPLITS = {"train": (800, 80), "val": (160, 16)}
 
 
+# 每个拆分单独生成；seen 在拆分间共享，用于检查图像内容是否重复。
 def build_split(split, work, positives, negatives, seed, seen):
     random.seed(seed)
     rng = np.random.default_rng(seed)

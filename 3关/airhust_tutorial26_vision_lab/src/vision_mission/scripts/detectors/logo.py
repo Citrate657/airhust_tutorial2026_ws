@@ -67,6 +67,7 @@ def detect_objects(model, image, conf=CONF, iou=IOU, device="cpu", classes=None)
 
     return detections
 
+# 权重启动时只加载一次；逐帧推理后只给任务节点一个类别结果。
 def create_detector(*, model_path, conf=CONF, iou=IOU, device="cpu"):
     model = load_model(model_path)
     classes = [i for i, name in model.names.items() if name == "airhust_logo"]

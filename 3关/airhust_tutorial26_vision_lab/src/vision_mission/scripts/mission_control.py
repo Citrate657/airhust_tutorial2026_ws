@@ -85,6 +85,7 @@ def mission_pos_cruise(x, y, z, target_yaw, error_max):
         mission_pos_cruise_flag = True
     setpoint_raw.type_mask = 8 + 16 + 32 + 64 + 128 + 256 + 512 + 2048
     setpoint_raw.coordinate_frame = 1
+    # 沿用第二关的方式，把相对起飞点的航点换算成里程计坐标。
     setpoint_raw.position.x = x + init_position_x_take_off
     setpoint_raw.position.y = y + init_position_y_take_off
     setpoint_raw.position.z = z + init_position_z_take_off
@@ -173,6 +174,7 @@ def current_position_cruise(x, y, z, target_yaw, error_max):
     return False
 
 
+# 用飞控报告的触地和上锁状态确认降落，不用计时推断。
 def landing_complete():
     return (
         current_state.connected
@@ -182,6 +184,7 @@ def landing_complete():
 
 
 def stop_mission_vision():
+    # 只停止配置指定的视觉节点，不会关闭 Gazebo 或 MAVROS。
     node = rospy.get_param("~vision_node_on_completion", "")
     if not node:
         return
@@ -274,6 +277,7 @@ def print_param():
         print("遥控器offboard")
 
 
+# 图像回调与控制循环频率不同，用队列缓存最近收到、尚未处理的结果。
 vision_results = deque(maxlen=20)
 vision_lock = Lock()
 
@@ -410,12 +414,14 @@ def main():
             x, y = waypoints[wp_index]
             at_waypoint = mission_pos_cruise(x, y, altitude, 0.0, err_max)
             results = take_vision_results()
+            # 第一次进入航点容差时丢弃已积压的结果，只统计后续到达的消息。
             if not at_waypoint or not was_at_waypoint:
                 stable_count = 0
             else:
                 expected = expect[wp_index]
                 for result in results:
                     matched = bool(result) if expected == "*" else result == expected
+                    # 计数的是连续匹配的视觉消息，不是 20 Hz 控制循环次数。
                     stable_count = stable_count + 1 if matched else 0
                 if stable_count >= 5:
                     rospy.loginfo("%s", results[-1])
@@ -431,6 +437,7 @@ def main():
                 now = rospy.Time.now()
                 if hover_since is None:
                     hover_since = now
+                # 要求在末航点容差内连续保持 3 秒；飞出容差会重新计时。
                 elif now - hover_since >= rospy.Duration(3):
                     mission_num = 5
             else:

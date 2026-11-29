@@ -15,6 +15,7 @@
     <param name="device" type="str" value="$(arg device)"/>
   </node>
 
+  <!-- 只调试相机和识别时不启动控制节点。 -->
   <node unless="$(arg vision_only)" pkg="vision_mission" type="mission_control.py" name="mission_control" output="screen">
     <param name="auto_start" value="true"/>
     <param name="vision_node_on_completion" value="vision_mission"/>

@@ -31,6 +31,7 @@ def decode_qr(image, detector):
 def create_detector():
     detector = cv2.QRCodeDetector()
 
+    # 复用同一个 OpenCV 检测器，任务节点只消费解出的字符串。
     def detect(frame):
         return next((item["text"] for item in decode_qr(frame, detector) if item["text"]), None)
 

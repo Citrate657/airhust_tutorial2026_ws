@@ -107,6 +107,7 @@ for name, (lower, upper) in COLOR_RANGES.items():
     
     # 开始填空
     # 找色块
+    # 从每种颜色的掩膜提轮廓，颜色判断和几何测量分开。
     blobs = find_blobs(mask, MIN_AREA)
     # 遍历色块
     for blob in blobs:

@@ -5,6 +5,7 @@ import cv2
 import pytesseract
 
 LANG = "eng"
+# 仿真靶标是一行字，故使用 PSM 7；离线两行样图用 PSM 6。
 PSM = 7
 SCALE = 2.0
 
@@ -18,6 +19,7 @@ def crop_text_pad(gray):
     x, y, w, h = cv2.boundingRect(pad)
     if min(w, h) < 40 or cv2.contourArea(pad) < 0.55 * w * h:
         return None
+    # 略向内缩，避免把靶面边线交给 OCR。
     margin = max(2, min(w, h) // 20)
     return gray[y + margin:y + h - margin, x + margin:x + w - margin]
 

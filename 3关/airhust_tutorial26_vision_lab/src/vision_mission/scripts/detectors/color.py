@@ -14,6 +14,7 @@ def create_detector():
     return detect
 
 
+# 仿真接口每帧只输出一个颜色；不把各轮廓的圆心传给飞控。
 def detect(frame):
     best_name = None
     best_area = 0

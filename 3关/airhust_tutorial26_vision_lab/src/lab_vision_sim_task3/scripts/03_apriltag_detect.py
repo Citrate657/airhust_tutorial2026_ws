@@ -109,6 +109,7 @@ def annotate(image, results):
 
 
 image = load_image(IMAGE_PATH)
+# 此处字典由离线样图决定；标签宽度和中心用像素表示，不是实际距离。
 dictionary, detector = make_detector(FAMILY)
 results = detect_tags(image, dictionary, detector)
 
